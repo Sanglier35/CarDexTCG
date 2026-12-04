@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarDexTCG — Automotive Card Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-glow bg-glow-cyan"></div>
+    <div class="bg-glow bg-glow-amber"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">C</div><div><strong>CarDex<span>TCG</span></strong><small>COLLECT • OPEN • DUEL</small></div></div>
+      <div class="player-mini">
+        <div class="avatar">CD</div><div class="player-mini-info"><b id="playerName">Joueur local</b><small>Niveau <span id="levelSide">1</span></small></div>
+        <button type="button" class="account-mini-btn" id="accountOpen" title="Compte joueur">↗</button>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-page="home"><span>⌂</span> Accueil</button>
+        <button class="nav-btn" data-page="boosters"><span>▣</span> Boosters</button>
+        <button class="nav-btn" data-page="collection"><span>▤</span> Collection</button>
+        <button class="nav-btn" data-page="quests"><span>✦</span> Quêtes</button>
+        <button class="nav-btn" data-page="exchange"><span>⇄</span> Échange</button>
+        <button class="nav-btn" data-page="leaderboard"><span>♛</span> Classement</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="online-dot" id="connectionDot"></div><span id="connectionLabel">Hors ligne</span>
+        <small>V. 0.7.0</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">AUTOMOTIVE TRADING CARD GAME</div><h1 id="pageTitle">Tableau de bord</h1></div>
+        <div class="topbar-actions">
+          <div class="audio-control" title="Contrôle du son">
+            <button type="button" class="audio-btn" id="audioToggle" aria-label="Couper ou activer le son">🔊</button>
+            <input type="range" id="volumeSlider" min="0" max="100" value="70" aria-label="Volume sonore">
+          </div>
+          <div class="wallet"><span class="coin">◆</span><b id="credits">1 000</b><small>CR</small></div>
+        </div>
+      </header>
+
+      <section class="page active" id="home">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">BIENVENUE DANS TA COLLECTION</div>
+            <h2>La collection<br><em>prend la route.</em></h2>
+            <p>Ouvre tes premiers boosters, découvre des modèles mythiques et construis une collection à ton image.</p>
+            <button class="primary-btn" data-go="boosters">Ouvrir un booster <span>↗</span></button>
+          </div>
+          <div class="hero-car"><div class="hero-orbit"></div><div class="hero-label">COLLECTION / 001</div><div class="hero-silhouette">CARDEX</div></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><small>CARTES POSSÉDÉES</small><strong id="statCards">0</strong><span>Dans ta collection</span></div>
+          <div class="stat-card"><small>MODÈLES DÉCOUVERTS</small><strong id="statModels">0</strong><span>Sur <span id="statTotal">240</span> disponibles</span></div>
+          <div class="stat-card"><small>NIVEAU</small><strong id="statLevel">1</strong><span><span id="xpText">0</span> / 100 XP</span><div class="xp-track"><i id="xpBar"></i></div></div>
+          <div class="stat-card"><small>BOOSTERS OUVERTS</small><strong id="statPacks">0</strong><span>Depuis le début</span></div>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">POUR COMMENCER</div><h3>Ton prochain objectif</h3></div></div>
+        <div class="feature-row">
+          <div class="feature-icon">✦</div><div class="feature-text"><b>Complète ta collection</b><small>Chaque booster contient 5 voitures, révélées de la plus commune à la plus rare. Les doublons sont conservés.</small></div><button class="text-btn" data-go="collection">Voir la collection →</button>
+        </div>
+      </section>
+
+      <section class="page" id="boosters">
+        <div class="page-intro"><div class="eyebrow">TIRAGE AUTOMOBILE</div><h2>Choisis ton <em>booster.</em></h2><p>Chaque paquet contient 5 cartes. Les cartes sont révélées dans un ordre de rareté croissant.</p></div>
+        <div class="booster-grid">
+          <article class="booster-card starter"><div class="pack-art"><div class="pack-lines"></div><span>CD</span><b>STARTER</b></div><div class="booster-info"><div class="rarity-tag common">STANDARD</div><h3>Starter Pack</h3><p>Un assortiment pour démarrer ta collection.</p><div class="pack-bottom"><b>250 CR</b><button class="primary-btn open-pack" data-pack="starter">Ouvrir</button></div><small>5 cartes · Finale : Rare 92 % · Epic 7 % · Legendary 0,9 % · Sacré 0,1 %</small></div></article>
+          <article class="booster-card performance"><div class="pack-art"><div class="pack-lines"></div><span>CD</span><b>PERFORMANCE</b></div><div class="booster-info"><div class="rarity-tag rare">SÉLECTION</div><h3>Performance Pack</h3><p>De meilleures chances de trouver des cartes rares.</p><div class="pack-bottom"><b>500 CR</b><button class="primary-btn open-pack" data-pack="performance">Ouvrir</button></div><small>5 cartes · Finale : Rare 83 % · Epic 14 % · Legendary 2,7 % · Sacré 0,3 %</small></div></article>
+        </div>
+        <div class="note">Les crédits sont fictifs et ne peuvent pas être achetés avec de l'argent réel.</div>
+      </section>
+
+      <section class="page" id="collection">
+        <div class="collection-toolbar"><div><div class="eyebrow">TON INVENTAIRE</div><h2>Ma <em>collection.</em></h2><p id="collectionCount">0 carte possédée</p></div><input id="searchCards" type="search" placeholder="Rechercher une voiture…"></div>
+        <div class="collection-sortbar">
+          <div class="sortbar-heading"><span class="sortbar-icon">⇅</span><div><label for="collectionSort">Organisation de l'album</label><small>Choisis un critère et un ordre de classement</small></div></div>
+          <div class="sortbar-controls"><select id="collectionSort" aria-label="Critère de tri">
+            <option value="number">Numéro</option><option value="make">Marque</option><option value="rarity">Rareté</option>
+            <option value="date">Date d'obtention</option><option value="zero">0 à 100</option><option value="hp">Puissance</option>
+            <option value="top">Vitesse maximale</option><option value="weight">Poids</option>
+          </select>
+          <select id="collectionOrder" aria-label="Ordre de tri"><option value="asc">↑ Croissant</option><option value="desc">↓ Décroissant</option></select></div>
+        </div>
+        <div class="filters"><button class="filter active" data-filter="all">Toutes</button><button class="filter" data-filter="Common">Common</button><button class="filter" data-filter="Uncommon">Uncommon</button><button class="filter" data-filter="Rare">Rare</button><button class="filter" data-filter="Epic">Epic</button><button class="filter" data-filter="Legendary">Legendary</button><button class="filter" data-filter="Sacré">Sacré</button></div>
+        <div class="cards-grid" id="collectionGrid"></div>
+        <div class="empty-state" id="emptyCollection"><div>▤</div><h3>Ton album est encore vide</h3><p>Ouvre un booster pour obtenir tes premières voitures.</p><button class="primary-btn" data-go="boosters">Découvrir les boosters</button></div>
+      </section>
+
+      <section class="page" id="quests">
+        <div class="page-intro"><div class="eyebrow">OBJECTIFS & RÉCOMPENSES</div><h2>Défis de <em>collectionneur.</em></h2><p>Des missions courtes chaque jour, des objectifs de progression chaque semaine et des défis de fond chaque mois.</p></div>
+        <div id="questSections" class="quest-sections"></div>
+      </section>
+
+      <section class="page" id="leaderboard">
+        <div class="page-intro"><div class="eyebrow">COMMUNAUTÉ CARDEX</div><h2>Classement des <em>collectionneurs.</em></h2><p>Deux façons de dominer CarDex : accumuler des crédits ou compléter ta collection. Seuls les pseudonymes sont affichés.</p></div>
+        <div class="leaderboard-tabs" role="group" aria-label="Choisir le classement">
+          <button type="button" class="leaderboard-tab active" data-leaderboard="cars">🚗 Voitures différentes</button>
+          <button type="button" class="leaderboard-tab" data-leaderboard="credits">💰 Crédits</button>
+        </div>
+        <div class="leaderboard-wrap"><div class="leaderboard-head"><span>RANG</span><span>JOUEUR</span><span id="leaderboardMetricHeading">MODÈLES UNIQUES</span></div><div id="leaderboardRows"><p class="leaderboard-empty">Connecte-toi pour consulter le classement.</p></div></div>
+        <button type="button" class="text-btn" id="refreshLeaderboard">Actualiser le classement ↻</button>
+      </section>
+
+      <section class="page" id="exchange">
+        <div class="exchange-hero"><div class="eyebrow">MARCHÉ DES COLLECTIONNEURS</div><div class="exchange-symbol">⇄</div><h2>Les échanges arrivent <em>bientôt.</em></h2><p>Prépare-toi à négocier tes doublons, compléter ta collection et échanger tes modèles les plus rares avec d'autres collectionneurs.</p><span class="coming-soon">FONCTIONNALITÉ EN PRÉPARATION</span></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="packModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel pack-arena">
+      <button class="close-btn" id="closeModal" aria-label="Fermer">×</button>
+      <div class="pack-arena-head">
+        <div class="eyebrow" id="packEyebrow">NOUVELLE OUVERTURE</div>
+        <h2 id="modalTitle">Tes nouvelles cartes</h2>
+        <p class="modal-subtitle" id="modalSubtitle">Déchire le booster pour découvrir tes 5 cartes.</p>
+        <div class="pack-progress" id="packProgress" aria-label="Progression du booster"></div>
+      </div>
+      <div class="reveal-arena">
+        <button type="button" class="stage-arrow stage-arrow-left" id="prevCardBtn" aria-label="Carte précédente" disabled>‹</button>
+        <div class="reveal-grid" id="revealGrid"></div>
+        <button type="button" class="stage-arrow stage-arrow-right" id="nextCardBtn" aria-label="Carte suivante">›</button>
+      </div>
+      <p class="reveal-hint" id="revealHint" hidden>Clique sur la carte pour l'inspecter en grand format 3D</p>
+      <div class="modal-footer">
+        <span id="xpEarned">+ XP</span>
+        <button class="primary-btn" id="collectBtn">Ouvrir le booster</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal hidden" id="cardZoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomModelTitle">
+    <div class="zoom-dialog">
+      <button class="close-btn" id="closeZoom" aria-label="Fermer l'aperçu">×</button>
+      <div class="zoom-stage">
+        <div class="zoom-card-tilt" id="zoomCardTilt">
+          <div class="zoom-card-slot" id="zoomCardSlot"></div>
+          <div class="zoom-glare" aria-hidden="true"></div>
+        </div>
+        <span class="zoom-tip">Survole la carte pour l'effet 3D interactif</span>
+      </div>
+      <aside class="zoom-info">
+        <div class="eyebrow" id="zoomMakeYear">CONSTRUCTEUR</div>
+        <h2 id="zoomModelTitle">Modèle</h2>
+        <div class="zoom-rarity-badge" id="zoomRarityBadge">Rareté</div>
+        <p class="zoom-scarcity" id="zoomScarcity"></p>
+        <div class="zoom-specs" id="zoomSpecs"></div>
+        <div class="zoom-meta-row">
+          <span id="zoomOwned">Exemplaires : 1</span>
+          <a id="zoomPhotoLink" href="#" target="_blank" rel="noopener" hidden>Source photo Wikimedia ↗</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div class="modal hidden" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-panel admin-panel">
+      <button class="close-btn" id="closeAdmin" aria-label="Fermer">×</button>
+      <div class="eyebrow">ZONE RÉSERVÉE AU PROPRIÉTAIRE</div><h2 id="adminTitle">Administration <em>CarDexTCG</em></h2>
+      <p class="modal-subtitle">Outils locaux de test du prototype. Cette zone n'est pas sécurisée pour un jeu en ligne.</p>
+      <div class="admin-grid">
+        <div class="admin-box"><small>SOLDE ACTUEL</small><strong id="adminCredits">0 CR</strong><label for="creditAmount">Ajouter des crédits</label><input id="creditAmount" type="number" min="1" value="10000"><button class="primary-btn" id="addCredits">Ajouter les crédits</button></div>
+        <div class="admin-box"><small>BOOSTER SPÉCIAL</small><strong>Legendary garanti</strong><p>5 cartes, au moins une Legendary ou Sacred. La meilleure carte sera révélée en dernier.</p><button class="primary-btn" id="grantLegendary">Débloquer un booster spécial</button></div>
+      </div>
+      <div class="admin-command"><label for="adminCommand">Commande spéciale</label><div><input id="adminCommand" placeholder="Ex. credits 50000"><button class="primary-btn" id="runCommand">Exécuter</button></div><small>Commandes : <code>credits 50000</code> · <code>legendary-pack</code> · <code>divine-pack</code></small></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="modal-panel account-panel">
+      <button class="close-btn" id="accountClose" aria-label="Fermer">×</button>
+      <div class="eyebrow">COMPTE CARDEXTCG</div><h2 id="accountTitle">Ton <em>compte joueur.</em></h2>
+      <p class="modal-subtitle" id="accountStatus">Connecte-toi pour synchroniser ta progression.</p>
+      <div id="authFields">
+        <label for="authPseudo">Pseudonyme public</label><input id="authPseudo" maxlength="20" autocomplete="nickname" placeholder="Ex. TurboRacer">
+        <label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="toi@exemple.fr">
+        <label for="authPassword">Mot de passe</label><input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="8 caractères minimum">
+        <div class="account-actions"><button class="primary-btn" id="signInBtn" type="button">Se connecter</button><button class="secondary-btn" id="signUpBtn" type="button">Créer un compte</button></div>
+      </div>
+      <div id="signedInPanel" hidden><p>Ton compte est connecté. Ta sauvegarde est synchronisée avec Supabase.</p><button class="secondary-btn" id="signOutBtn" type="button">Se déconnecter</button></div>
+      <p class="account-notice">Ton e-mail reste privé. Le classement public affiche uniquement ton pseudonyme et ton nombre de modèles uniques.</p>
+    </div>
+  </div>
+  <div class="command-hint">Ctrl + Shift + A · Administration</div>
+  <div class="toast" id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
