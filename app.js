@@ -1,4 +1,4 @@
-/* SUPABASE — clé Publishable uniquement (jamais de clé sb_secret_ dans le navigateur) */
+/* SUPABASE — clé Publishable uniquement dans le navigateur. */
 const SUPABASE_URL = "https://jtaspaxgxvuramqlzigd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XI-GBa_xu-5pl9WxZoVg_w_rbBp-doT";
 const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) || null;
@@ -1772,13 +1772,14 @@ const rarityMeta={
  Sacré:{rank:"VI",pips:6}
 };
 let state=loadState(), pending=[], revealIndex=0, viewIndex=-1, specialPack=false, activeFilter="all";
-let packSealed=false, currentPackType="starter", currentPackAdmin=false, currentPackSacred=false, packDuplicateFlags=[];
+let packSealed=false, currentPackType="starter", currentPackAdmin=false, currentPackSacred=false, packDuplicateFlags=[], packHoloFlags=[];
 let revealTimers=[], isRevealingAnimation=false, currentRevealedCar=null;
 function loadState(){
- const defaults={credits:1000,xp:0,level:1,packs:0,owned:{},obtainedAt:{},questData:null};
+ const defaults={credits:1000,xp:0,level:1,packs:0,owned:{},holoOwned:{},obtainedAt:{},questData:null,freePacks:10,nextFreePackAt:null};
  try{
   const saved=JSON.parse(localStorage.getItem("cardextcg-save"))||{};
-  return {...defaults,...saved,owned:saved.owned||{},obtainedAt:saved.obtainedAt||{}};
+  delete saved.garageSlots; // ancienne donnée ignorée depuis le retrait de cette fonctionnalité
+  return {...defaults,...saved,owned:saved.owned||{},holoOwned:saved.holoOwned||{},obtainedAt:saved.obtainedAt||{}};
  }catch{return defaults}
 }
 function save(){
@@ -1815,7 +1816,8 @@ async function syncCloudOnLogin(user){
  const {data,error}=await supabaseClient.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle();
  if(error){console.error(error);toast("Impossible de charger la sauvegarde en ligne.");cloudSyncReady=true;return;}
  if(data?.save_data){
-  state={...state,...data.save_data,owned:data.save_data.owned||{},obtainedAt:data.save_data.obtainedAt||{}};
+  const cloudSave={...data.save_data}; delete cloudSave.garageSlots;
+  state={...state,...cloudSave,owned:data.save_data.owned||{},holoOwned:data.save_data.holoOwned||{},obtainedAt:data.save_data.obtainedAt||{},freePacks:Number.isFinite(data.save_data.freePacks)?data.save_data.freePacks:10,nextFreePackAt:data.save_data.nextFreePackAt||null};
   localStorage.setItem("cardextcg-save",JSON.stringify(state));
   ensureQuestPeriods();renderAll();renderQuests();
  }else{
@@ -1877,10 +1879,30 @@ async function initSupabaseAccount(){
  });
 }
 
+const FREE_PACK_INTERVAL=10*60*1000, FREE_PACK_CAP=10;
+function updateFreePackClock(persist=false){
+ const now=Date.now(); let changed=false;
+ state.freePacks=Math.max(0,Math.min(FREE_PACK_CAP,Number(state.freePacks??FREE_PACK_CAP)));
+ if(state.freePacks>=FREE_PACK_CAP){state.nextFreePackAt=null;}
+ else {
+  if(!Number.isFinite(Number(state.nextFreePackAt))||!state.nextFreePackAt)state.nextFreePackAt=now+FREE_PACK_INTERVAL;
+  while(state.freePacks<FREE_PACK_CAP && now>=Number(state.nextFreePackAt)){
+   state.freePacks++; state.nextFreePackAt=Number(state.nextFreePackAt)+FREE_PACK_INTERVAL; changed=true;
+  }
+  if(state.freePacks>=FREE_PACK_CAP)state.nextFreePackAt=null;
+ }
+ const button=document.getElementById("freePackBtn"), count=document.getElementById("freePackCount"), timer=document.getElementById("freePackTimer"), fill=document.getElementById("freePackFill");
+ if(count)count.textContent=`${state.freePacks} / ${FREE_PACK_CAP} boosters`;
+ if(button){button.disabled=state.freePacks<=0;button.textContent=state.freePacks>0?"Ouvrir un booster gratuit":"Aucun booster disponible";}
+ if(timer){if(state.freePacks>=FREE_PACK_CAP)timer.textContent="Stock maximum atteint";else{const left=Math.max(0,Number(state.nextFreePackAt)-now);const mm=String(Math.floor(left/60000)).padStart(2,"0"),ss=String(Math.floor((left%60000)/1000)).padStart(2,"0");timer.textContent=`Prochain booster dans ${mm}:${ss}`;}}
+ if(fill)fill.style.width=`${Math.max(0,Math.min(100,state.freePacks/FREE_PACK_CAP*100))}%`;
+ if(changed&&persist)save();
+}
+function consumeFreePack(){updateFreePackClock(false);if(state.freePacks<=0)return false;const wasFull=state.freePacks>=FREE_PACK_CAP;state.freePacks--;if(wasFull||!state.nextFreePackAt)state.nextFreePackAt=Date.now()+FREE_PACK_INTERVAL;save();updateFreePackClock(false);return true;}
 function ownedCount(){return Object.values(state.owned).reduce((a,b)=>a+b,0)}
 function uniqueCount(){return Object.keys(state.owned).length}
 function renderStats(){
- document.getElementById("credits").textContent=state.credits.toLocaleString("fr-FR");
+ document.getElementById("credits").textContent=state.credits.toLocaleString("fr-FR");updateFreePackClock(false);
  document.getElementById("statCards").textContent=ownedCount();document.getElementById("statModels").textContent=uniqueCount();document.getElementById("statTotal").textContent=cars.length;
  document.getElementById("statLevel").textContent=state.level;document.getElementById("levelSide").textContent=state.level;document.getElementById("statPacks").textContent=state.packs;
  document.getElementById("xpText").textContent=state.xp;document.getElementById("xpBar").style.width=Math.min(100,state.xp)+"%";
@@ -1893,22 +1915,22 @@ function renderStats(){
    ========================================================================== */
 const QUEST_DEFINITIONS = {
  daily:[
-  {id:"d_pack",title:"Un tour au garage",desc:"Ouvre 1 booster.",type:"packs",target:1,reward:120,xp:10},
+  {id:"d_pack",title:"Un tour dans la collection",desc:"Ouvre 1 booster.",type:"packs",target:1,reward:120,xp:10},
   {id:"d_discover",title:"Nouvelle rencontre",desc:"Découvre 1 modèle que tu ne possèdes pas encore.",type:"newModels",target:1,reward:140,xp:12},
   {id:"d_cards",title:"La pochette se remplit",desc:"Récupère 5 cartes.",type:"cards",target:5,reward:100,xp:8},
   {id:"d_brands",title:"Curiosité automobile",desc:"Obtiens des cartes de 2 marques différentes aujourd’hui.",type:"brands",target:2,reward:120,xp:10},
   {id:"d_rare",title:"Belle trouvaille",desc:"Obtiens 1 carte Rare ou mieux.",type:"rareCards",target:1,reward:160,xp:14}
  ],
  weekly:[
-  {id:"w_packs",title:"Rendez-vous au showroom",desc:"Ouvre 6 boosters cette semaine.",type:"packs",target:6,reward:650,xp:45},
-  {id:"w_models",title:"Élargir le garage",desc:"Découvre 5 nouveaux modèles.",type:"newModels",target:5,reward:700,xp:50},
+  {id:"w_packs",title:"Rendez-vous dans la collection",desc:"Ouvre 6 boosters cette semaine.",type:"packs",target:6,reward:650,xp:45},
+  {id:"w_models",title:"Élargir la collection",desc:"Découvre 5 nouveaux modèles.",type:"newModels",target:5,reward:700,xp:50},
   {id:"w_rare",title:"Chasseur de belles pièces",desc:"Obtiens 5 cartes Rares ou mieux.",type:"rareCards",target:5,reward:750,xp:55},
   {id:"w_brands",title:"Tour du monde automobile",desc:"Obtiens des cartes de 5 marques différentes cette semaine.",type:"brands",target:5,reward:600,xp:45},
   {id:"w_epic",title:"Pièce de choix",desc:"Obtiens 1 carte Épique ou mieux.",type:"epicCards",target:1,reward:900,xp:65}
  ],
  monthly:[
   {id:"m_packs",title:"Collectionneur assidu",desc:"Ouvre 20 boosters au cours du mois.",type:"packs",target:20,reward:2200,xp:150},
-  {id:"m_models",title:"Un garage qui s'agrandit",desc:"Découvre 15 nouveaux modèles.",type:"newModels",target:15,reward:2400,xp:160},
+  {id:"m_models",title:"Une collection qui s'agrandit",desc:"Découvre 15 nouveaux modèles.",type:"newModels",target:15,reward:2400,xp:160},
   {id:"m_rare",title:"La chasse aux raretés",desc:"Obtiens 15 cartes Rares ou mieux.",type:"rareCards",target:15,reward:2500,xp:170},
   {id:"m_brands",title:"Passion sans frontières",desc:"Obtiens des cartes de 10 marques différentes ce mois-ci.",type:"brands",target:10,reward:2000,xp:140},
   {id:"m_epic",title:"Une pièce d’exception",desc:"Obtiens 2 cartes Épiques ou mieux au cours du mois.",type:"epicCards",target:2,reward:3000,xp:200}
@@ -1971,13 +1993,13 @@ function renderQuests(){
  const root=document.getElementById("questSections");if(!root)return;
  ensureQuestPeriods();
  const labels={daily:"Quotidiennes",weekly:"Hebdomadaires",monthly:"Mensuelles"};
- const subtitles={daily:"Des missions rapides pour ta session du jour.",weekly:"Fais évoluer ton garage au fil de tes ouvertures.",monthly:"Des objectifs de fond pour les collectionneurs réguliers."};
+ const subtitles={daily:"Des missions rapides pour ta session du jour.",weekly:"Fais évoluer ta collection au fil de tes ouvertures.",monthly:"Des objectifs de fond pour les collectionneurs réguliers."};
  const periods=["daily","weekly","monthly"];
  const total=periods.reduce((n,k)=>n+state.questData[k].items.length,0);
  const completed=periods.reduce((n,k)=>n+state.questData[k].items.filter(q=>q.claimed).length,0);
  const ready=periods.reduce((n,k)=>n+state.questData[k].items.filter(q=>!q.claimed&&questProgress(q,state.questData[k])>=q.target).length,0);
  root.innerHTML=`<div class="quest-overview">
-   <div class="quest-overview-copy"><span class="eyebrow">CENTRE DE MISSIONS</span><h3>Ta progression <em>de collectionneur.</em></h3><p>Accomplis les objectifs, récupère tes crédits et fais grandir ton garage.</p></div>
+   <div class="quest-overview-copy"><span class="eyebrow">CENTRE DE MISSIONS</span><h3>Ta progression <em>de collectionneur.</em></h3><p>Accomplis les objectifs, récupère tes crédits et fais grandir ta collection.</p></div>
    <div class="quest-overview-stats"><div><strong>${completed}<small>/${total}</small></strong><span>RÉCOMPENSES RÉCUPÉRÉES</span></div><div><strong>${ready}</strong><span>PRÊTES À RÉCUPÉRER</span></div></div>
    <div class="quest-total-track"><span style="width:${total?completed/total*100:0}%"></span></div>
   </div>`+periods.map(kind=>{
@@ -2603,7 +2625,7 @@ function queueCarPhotos(root = document) {
  pendingImgs.forEach(img => window.carPhotoObserver.observe(img));
 }
 
-function cardHTML(car, count = 1, extraClass = "", packDuplicate = false) {
+function cardHTML(car, count = 1, extraClass = "", packDuplicate = false, isHolo = false) {
  const photo = photoCache.get(car.id);
  const unavailable = !photo && failedPhotoIds.has(car.id);
  const artStateClass = photo ? "is-loaded" : unavailable ? "is-unavailable" : "is-loading";
@@ -2619,7 +2641,7 @@ function cardHTML(car, count = 1, extraClass = "", packDuplicate = false) {
  const pips = "◆".repeat(meta.pips);
  const isPackDuplicate = extraClass.includes("revealed-car") && packDuplicate;
  const weightText = Number.isFinite(car.weight) ? car.weight.toLocaleString("fr-FR") : "—";
- return `<article class="car-card rarity-${slug} ${isFullArt ? "full-art" : ""} ${extraClass}" style="--rarity:${rarityColors[car.rarity]}" data-rarity="${car.rarity}" data-car-id="${car.id}">
+ return `<article class="car-card rarity-${slug} ${isFullArt ? "full-art" : ""} ${isHolo ? "holo-card" : ""} ${extraClass}" data-holo="${isHolo?"true":"false"}" style="--rarity:${rarityColors[car.rarity]}" data-rarity="${car.rarity}" data-car-id="${car.id}">
   ${isPackDuplicate ? `<div class="already-owned-tag" aria-label="Déjà possédée">↻ DÉJÀ POSSÉDÉE</div>` : ""}
   <div class="card-foil" aria-hidden="true"></div>
   <div class="card-frame" aria-hidden="true"></div>
@@ -2629,6 +2651,7 @@ function cardHTML(car, count = 1, extraClass = "", packDuplicate = false) {
     <span class="rarity-pips" aria-hidden="true">${pips}</span>
     <span>${car.rarity}</span>
    </span>
+   ${isHolo ? `<span class="holo-edition">✦ HOLO</span>` : ""}
   </header>
   <div class="car-art ${artStateClass}">
    <div class="car-media-fallback" aria-hidden="true">
@@ -2636,7 +2659,7 @@ function cardHTML(car, count = 1, extraClass = "", packDuplicate = false) {
     <b class="fallback-model">${car.model}</b>
     <small class="media-status">${statusLabel}</small>
    </div>
-   <img class="car-photo ${photo ? "photo-loaded" : ""}" data-car-id="${car.id}" data-car-name="${car.make} ${car.model}" loading="lazy" src="${src}" alt="Photo de ${car.make} ${car.model}">
+   <img class="car-photo ${photo ? "photo-loaded" : ""}" data-car-id="${car.id}" data-car-name="${car.make} ${car.model}" loading="lazy" decoding="async" src="${src}" alt="Photo de ${car.make} ${car.model}">
    <div class="art-vignette" aria-hidden="true"></div>
    ${credit}
   </div>
@@ -2664,7 +2687,7 @@ function renderCollection(){
  const sortBy=document.getElementById("collectionSort")?.value||"number";
  const direction=document.getElementById("collectionOrder")?.value||"asc";
  const rarityOrder={Common:0,Uncommon:1,Rare:2,Epic:3,Legendary:4,Sacré:5};
- const found=cars.filter(c=>(state.owned[c.id]||0)>0&&(activeFilter==="all"||c.rarity===activeFilter)&&`${c.make} ${c.model}`.toLowerCase().includes(q));
+ const found=cars.filter(c=>(state.owned[c.id]||0)>0&&(activeFilter==="all"||(activeFilter==="holo"?(state.holoOwned?.[c.id]||0)>0:c.rarity===activeFilter))&&`${c.make} ${c.model}`.toLowerCase().includes(q));
  found.sort((a,b)=>{
   let av,bv;
   switch(sortBy){
@@ -2680,12 +2703,18 @@ function renderCollection(){
   const cmp=typeof av==="string"?av.localeCompare(bv,"fr"):av-bv;
   return direction==="desc"?-cmp:cmp;
  });
- document.getElementById("collectionGrid").innerHTML=found.map(c=>cardHTML(c,state.owned[c.id])).join("");
- document.getElementById("emptyCollection").style.display=ownedCount()===0?"block":"none";
+ document.getElementById("collectionGrid").innerHTML=found.map(c=>{
+  const total=state.owned[c.id]||0, holo=Math.min(total,state.holoOwned?.[c.id]||0), normal=total-holo;
+  if(activeFilter==="holo")return holo>0?cardHTML(c,holo,"",false,true):"";
+  return (normal>0?cardHTML(c,normal):"")+(holo>0?cardHTML(c,holo,"",false,true):"");
+ }).join("");
+ const empty=document.getElementById("emptyCollection");
+ empty.style.display=found.length===0?"block":"none";
+ if(found.length===0&&ownedCount()>0){empty.querySelector("h3").textContent=activeFilter==="holo"?"Aucune carte holo pour le moment":"Aucun résultat";empty.querySelector("p").textContent=activeFilter==="holo"?"Les finitions holographiques peuvent apparaître sur les cartes Epic, Legendary et Sacré.":"Essaie une autre recherche ou un autre filtre.";}else if(ownedCount()===0){empty.querySelector("h3").textContent="Ton album est encore vide";empty.querySelector("p").textContent="Ouvre un booster pour obtenir tes premières voitures.";}
  queueCarPhotos(document.getElementById("collectionGrid"));
 }
 function renderAll(){renderStats();renderCollection()}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));const titles={home:"Tableau de bord",boosters:"Boosters",collection:"Collection",quests:"Quêtes",exchange:"Échanges",leaderboard:"Classement"};document.getElementById("pageTitle").textContent=titles[id]||"CarDexTCG";if(id==="collection")renderCollection();if(id==="quests")renderQuests();if(id==="leaderboard")refreshLeaderboard()}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));const titles={home:"Tableau de bord",boosters:"Boosters",collection:"Collection",quests:"Quêtes",exchange:"Échanges",leaderboard:"Classement"};document.getElementById("pageTitle").textContent=titles[id]||"CarDexTCG";if(id==="collection")renderCollection();if(id==="boosters")updateFreePackClock(false);if(id==="quests")renderQuests();if(id==="leaderboard")refreshLeaderboard()}
 function weightedRarity(weights){const n=Math.random()*100;let sum=0;for(const [r,w] of Object.entries(weights)){sum+=w;if(n<sum)return r}return "Common"}
 function pickCar(rarity){const pool=cars.filter(c=>c.rarity===rarity);return pool[Math.floor(Math.random()*pool.length)]}
 const regularWeights={Common:75,Uncommon:20,Rare:4,Epic:.8,Legendary:.18,Sacré:.02};
@@ -2766,7 +2795,7 @@ function showRevealedCardAt(idx) {
    <div class="flip-front">
     <div class="card-back-pattern"><b>CARDEX</b><span>TCG</span><small>COLLECT • OPEN • DUEL</small></div>
    </div>
-   <div class="flip-back">${cardHTML(car, 1, "revealed-car", packDuplicateFlags[idx])}</div>
+   <div class="flip-back">${cardHTML(car, 1, "revealed-car", packDuplicateFlags[idx], packHoloFlags[idx])}</div>
   </div>
  </div>`;
  queueCarPhotos(stage);
@@ -2785,113 +2814,125 @@ function showRevealedCardAt(idx) {
  SoundEngine.playClick();
 }
 
-function beginPack(type, admin = false, sacred = false) {
- const cost = type === "performance" ? 500 : 250;
- if (!admin && state.credits < cost) {
-  SoundEngine.playError();
-  toast("Pas assez de crédits !");
-  return;
- }
- clearRevealTimers();
- SoundEngine.stopTheme();
 
- if (!admin) state.credits -= cost;
+let isPreparingPack = false;
+function waitForPackImage(url) {
+ return new Promise(resolve => {
+  if (!url) return resolve();
+  const image = new Image();
+  image.decoding = "async";
+  image.fetchPriority = "high";
+  image.onload = async () => { try { if (image.decode) await image.decode(); } catch {} resolve(); };
+  image.onerror = resolve;
+  image.src = url;
+  if (image.complete) resolve();
+ });
+}
+function preloadPackCar(car) {
+ return resolveCarPhoto(car).then(photo => {
+  if (photo) { updateImagesForCar(car.id, photo); return waitForPackImage(photo.url); }
+  return undefined;
+ }).catch(() => undefined);
+}
+function showPackPreloader(modal) {
+ modal.classList.remove("divine-mode", "divine-charging", "divine-awakening", "legendary-charging", "legendary-awakening");
+ modal.classList.add("is-preparing");
+ document.getElementById("packEyebrow").textContent = "PRÉPARATION DU BOOSTER";
+ document.getElementById("modalTitle").textContent = "Préparation de tes cartes";
+ document.getElementById("modalSubtitle").textContent = "On précharge les images pour rendre la révélation plus fluide.";
+ document.getElementById("xpEarned").textContent = "CARDEX TCG · CHARGEMENT";
+ document.getElementById("revealHint").hidden = true;
+ document.getElementById("revealGrid").innerHTML = `
+  <div class="pack-preload-screen" role="status" aria-live="polite">
+   <div class="pack-preload-stack"><span></span><span></span><span></span><b>CD</b></div>
+   <strong>PRÉPARATION DE TON BOOSTER</strong>
+   <p>Chargement des visuels des 5 cartes…</p>
+   <div class="pack-preload-track"><i></i></div>
+   <small>Encore un instant</small>
+  </div>`;
+ document.getElementById("collectBtn").disabled = true;
+ document.getElementById("collectBtn").textContent = "Préparation…";
+ document.getElementById("prevCardBtn").disabled = true;
+ document.getElementById("nextCardBtn").disabled = true;
+ modal.classList.remove("hidden");
+}
+
+async function beginPack(type, admin = false, sacred = false) {
+ if (isPreparingPack) return;
+ const isFree=type==="free";
+ const cost = isFree ? 0 : type === "performance" ? 500 : 250;
+ if(isFree&&!admin&&!consumeFreePack()){SoundEngine.playError();toast("Aucun booster gratuit disponible.");return;}
+ if (!admin && !isFree && state.credits < cost) { SoundEngine.playError(); toast("Pas assez de crédits !"); return; }
+ isPreparingPack = true;
+ clearRevealTimers(); SoundEngine.stopTheme();
+ if (!admin&&!isFree) state.credits -= cost;
  state.packs++;
- pending = rollPack(type, admin, sacred);
- packDuplicateFlags=[];
- const discoveredNow=[];
- const obtainedStamp=new Date().toISOString();
- const seenInThisPack=new Set();
+ pending = rollPack(type==="free"?"starter":type, admin, sacred);
+ packDuplicateFlags=[];packHoloFlags=[];
+ const discoveredNow=[]; const obtainedStamp=new Date().toISOString(); const seenInThisPack=new Set();
  pending.forEach(c => {
-  packDuplicateFlags.push((state.owned[c.id]||0)>0 || seenInThisPack.has(c.id));
-  seenInThisPack.add(c.id);
+  const holoEligible=["Epic","Legendary","Sacré"].includes(c.rarity);
+  const isHolo=holoEligible&&!admin&&Math.random()<0.08;
+  packHoloFlags.push(isHolo);
+  if(isHolo){state.holoOwned[c.id]=(state.holoOwned[c.id]||0)+1;}
+  packDuplicateFlags.push((state.owned[c.id]||0)>0 || seenInThisPack.has(c.id)); seenInThisPack.add(c.id);
   if(!(state.owned[c.id]||0)) discoveredNow.push(c);
-  state.owned[c.id] = (state.owned[c.id] || 0) + 1;
+  state.owned[c.id]=(state.owned[c.id]||0)+1;
   if(!state.obtainedAt[c.id]) state.obtainedAt[c.id]=obtainedStamp;
  });
  if(!admin) recordQuestActivity(pending,discoveredNow);
  state.xp += admin ? 0 : 30;
- if (state.xp >= 100) {
-  const gained = Math.floor(state.xp / 100);
-  state.level += gained;
-  state.xp %= 100;
-  state.credits += gained * 100;
-  SoundEngine.playLevelUp();
-  toast("Niveau supérieur ! Récompense : +" + (gained * 100) + " CR");
- }
-
- specialPack = admin;
- currentPackType = type;
- currentPackAdmin = admin;
- currentPackSacred = sacred;
- packSealed = true;
- revealIndex = 0;
- viewIndex = -1;
- currentRevealedCar = null;
- save();
- renderAll();
-
- // Préchargement immédiat des 5 photos en arrière-plan pour éviter toute attente au flip
- pending.forEach(car => {
-  if (!photoCache.has(car.id) && !failedPhotoIds.has(car.id)) {
-   resolveCarPhoto(car).then(photo => updateImagesForCar(car.id, photo));
-  }
- });
-
- const modal = document.getElementById("packModal");
- modal.classList.remove("divine-mode", "divine-charging", "divine-awakening", "legendary-charging", "legendary-awakening");
- modal.classList.toggle("divine-mode", sacred);
-
- document.getElementById("packEyebrow").textContent = sacred
-  ? "RELIQUE MYTHIQUE"
-  : admin
-   ? "ACCÈS ADMINISTRATEUR"
-   : type === "performance"
-    ? "BOOSTER PERFORMANCE"
-    : "BOOSTER STARTER";
- document.getElementById("modalTitle").textContent = sacred
-  ? "LE SCEAU DIVIN EST PRÊT"
-  : admin
-   ? "Booster spécial débloqué"
-   : type === "performance"
-    ? "Performance Pack"
-    : "Starter Pack";
- document.getElementById("modalSubtitle").textContent = "Clique sur le booster pour le déchirer et révéler tes 5 cartes.";
- document.getElementById("xpEarned").textContent = sacred
-  ? "BOOSTER DIVIN · SACRÉ GARANTI"
-  : admin
-   ? "BOOSTER SPÉCIAL · LEGENDARY GARANTI"
-   : "+30 XP";
- document.getElementById("revealHint").hidden = true;
-
- const packVariant = sacred ? "pack-divine" : admin ? "pack-legendary" : type === "performance" ? "pack-performance" : "pack-starter";
- const packTag = sacred ? "DIVIN" : admin ? "SPÉCIAL" : type === "performance" ? "PERFORMANCE" : "STARTER";
- const packAccent = sacred ? "RELIQUE EXCLUSIVE" : admin ? "ÉDITION GARAGE" : type === "performance" ? "SÉRIE PERFORMANCE" : "SÉRIE CLASSIQUE";
- document.getElementById("revealGrid").innerHTML = `
-  <div class="sealed-pack ${packVariant}" id="sealedPack" role="button" tabindex="0" aria-label="Déchirer le booster ${packTag}">
-   <div class="sealed-foil"></div>
-   <div class="sealed-pack-top"></div><div class="sealed-pack-bottom"></div>
-   <div class="sealed-pack-content"><div class="sealed-pack-brand"><span class="sealed-emblem">CD</span><span class="sealed-brand-name">CARDEX<small>TRADING CARD GARAGE</small></span></div>
-    <div class="sealed-pack-edition">${packAccent}</div><strong>${packTag}<span> PACK</span></strong>
-    <div class="sealed-pack-car-mark">${type === "performance" ? "GT / RS / M" : sacred ? "✦" : "01 / 05"}</div>
-    <small>5 CARTES · SCELLE OFFICIEL</small></div>
-   <div class="sealed-tear-strip"><span>✦ CLIQUE POUR DÉCHIRER ✦</span></div>
-   <span class="sealed-pack-tap">TOUCHER POUR OUVRIR</span>
+ if(state.xp>=100){const gained=Math.floor(state.xp/100);state.level+=gained;state.xp%=100;state.credits+=gained*100;SoundEngine.playLevelUp();toast("Niveau supérieur ! Récompense : +"+(gained*100)+" CR");}
+ specialPack=admin; currentPackType=type; currentPackAdmin=admin; currentPackSacred=sacred;
+ packSealed=true; revealIndex=0; viewIndex=-1; currentRevealedCar=null;
+ save(); renderAll();
+ const modal=document.getElementById("packModal");
+ showPackPreloader(modal); SoundEngine.playClick();
+ const startedAt=Date.now();
+ const preloadWork=Promise.allSettled(pending.map(preloadPackCar));
+ await Promise.race([preloadWork,new Promise(resolve=>setTimeout(resolve,1700))]);
+ const elapsed=Date.now()-startedAt;
+ if(elapsed<1350) await new Promise(resolve=>setTimeout(resolve,1350-elapsed));
+ modal.classList.remove("is-preparing");
+ document.getElementById("collectBtn").disabled=false;
+ document.getElementById("collectBtn").textContent="Déchirer le booster";
+ document.getElementById("prevCardBtn").disabled=true;
+ document.getElementById("nextCardBtn").disabled=false;
+ modal.classList.remove("divine-mode","divine-charging","divine-awakening","legendary-charging","legendary-awakening");
+ modal.classList.toggle("divine-mode",sacred);
+ document.getElementById("packEyebrow").textContent=sacred?"RELIQUE MYTHIQUE":admin?"ACCÈS ADMINISTRATEUR":type==="performance"?"BOOSTER PERFORMANCE":isFree?"BOOSTER GRATUIT":"BOOSTER STARTER";
+ document.getElementById("modalTitle").textContent=sacred?"LE SCEAU DIVIN EST PRÊT":admin?"Booster spécial débloqué":type==="performance"?"Performance Pack":isFree?"Booster gratuit":"Starter Pack";
+ document.getElementById("modalSubtitle").textContent="Un vrai paquet scellé CarDex. Clique sur le haut du paquet pour le déchirer.";
+ document.getElementById("xpEarned").textContent=sacred?"BOOSTER DIVIN · SACRÉ GARANTI":admin?"BOOSTER SPÉCIAL · LEGENDARY GARANTI":"+30 XP";
+ document.getElementById("revealHint").hidden=true;
+ const packVariant=sacred?"pack-divine":admin?"pack-legendary":type==="performance"?"pack-performance":"pack-starter";
+ const packTag=sacred?"DIVIN":admin?"SPÉCIAL":type==="performance"?"PERFORMANCE":isFree?"GRATUIT":"STARTER";
+ const packAccent=sacred?"SÉRIE RELIQUE":admin?"ÉDITION SPÉCIALE":type==="performance"?"SÉRIE PERFORMANCE":isFree?"CADEAU COLLECTIONNEUR":"SÉRIE CLASSIQUE";
+ document.getElementById("revealGrid").innerHTML=`
+  <div class="sealed-pack ${packVariant}" id="sealedPack" role="button" tabindex="0" aria-label="Ouvrir le paquet ${packTag}">
+   <div class="pack-wrapper">
+    <div class="pack-foil-shine"></div><div class="pack-crimp pack-crimp-top"></div>
+    <div class="pack-brand-row"><span class="pack-emblem">CD</span><span class="pack-brand-name">CARDEX<small>TRADING CARD GAME</small></span><span class="pack-card-count">05<br><small>CARTES</small></span></div>
+    <div class="pack-series">${packAccent}</div>
+    <div class="pack-hero-art" aria-hidden="true"><div class="pack-art-orbit"></div>
+     <svg viewBox="0 0 320 150" role="presentation" focusable="false">
+      <defs><linearGradient id="packCarPaint" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="var(--pack-edge)"/><stop offset="1" stop-color="var(--pack-main)"/></linearGradient></defs>
+      <path d="M37 99 L53 83 L91 72 L119 39 Q127 29 144 28 L206 32 Q220 34 232 49 L256 76 L281 85 L292 101 L287 116 L24 116 L25 103Z" fill="url(#packCarPaint)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+      <path d="M126 43 Q132 35 145 35 L199 39 Q210 40 220 54 L234 72 L104 72Z" fill="#07111b" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+      <path d="M32 98 L287 98" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><path d="M42 91 L75 85 M249 84 L278 92" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="82" cy="113" r="20" fill="#080d13" stroke="#e9edf1" stroke-width="5"/><circle cx="82" cy="113" r="8" fill="var(--pack-edge)"/><circle cx="240" cy="113" r="20" fill="#080d13" stroke="#e9edf1" stroke-width="5"/><circle cx="240" cy="113" r="8" fill="var(--pack-edge)"/>
+     </svg><span class="pack-art-label">${type==="performance"?"TRACK / SPORT / GT":sacred?"ONE OF A KIND":"COLLECT YOUR DREAM CAR"}</span>
+    </div>
+    <div class="pack-title-line"><strong>${packTag}<span> PACK</span></strong><b>CARDEX TCG</b></div>
+    <div class="pack-bottom-line"><span>5 CARTES À COLLECTIONNER</span><span>ÉDITION 01</span></div>
+    <div class="pack-crimp pack-crimp-bottom"></div><div class="pack-tear-flap"><span>✦ DÉCHIRER ICI ✦</span></div>
+   </div><span class="sealed-pack-tap">CLIQUER POUR OUVRIR</span>
   </div>`;
-
- renderPackProgress(-1);
- updatePackNav();
- modal.classList.remove("hidden");
- SoundEngine.playClick();
-
- const sealedEl = document.getElementById("sealedPack");
- sealedEl.addEventListener("click", openSealedPack);
- sealedEl.addEventListener("keydown", e => {
-  if (e.key === "Enter" || e.key === " ") {
-   e.preventDefault();
-   openSealedPack();
-  }
- });
+ renderPackProgress(-1); updatePackNav();
+ const sealedEl=document.getElementById("sealedPack");
+ sealedEl.addEventListener("click",openSealedPack);
+ sealedEl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSealedPack();}});
+ isPreparingPack=false;
 }
 
 function openSealedPack() {
@@ -2910,7 +2951,7 @@ function openSealedPack() {
   document.getElementById("revealGrid").innerHTML = `<div class="stack-stage" id="stackStage"></div>`;
   isRevealingAnimation = false;
   revealNext();
- }, 390));
+ }, 470));
 }
 
 function revealNext() {
@@ -2944,7 +2985,7 @@ function revealNext() {
    <div class="flip-front">
     <div class="card-back-pattern"><b>CARDEX</b><span>TCG</span><small>COLLECT • OPEN • DUEL</small></div>
    </div>
-   <div class="flip-back">${cardHTML(car, 1, "revealed-car", packDuplicateFlags[revealIndex])}</div>
+   <div class="flip-back">${cardHTML(car, 1, "revealed-car", packDuplicateFlags[revealIndex], packHoloFlags[revealIndex])}</div>
   </div>
  </div>`;
  queueCarPhotos(stage);
@@ -3016,6 +3057,7 @@ function revealNext() {
 }
 
 function closePackModal() {
+ if (isPreparingPack) return;
  clearRevealTimers();
  SoundEngine.stopTheme();
  const modal = document.getElementById("packModal");
@@ -3034,7 +3076,7 @@ function finishReveal() {
 /* ==========================================================================
    INSPECTEUR ZOOMÉ + EFFET 3D INTERACTIF AU SURVOL (UNIQUEMENT EN ZOOM)
    ========================================================================== */
-function openCardZoom(car) {
+function openCardZoom(car, isHolo=false) {
  if (!car) return;
  SoundEngine.playZoomOpen();
  const modal = document.getElementById("cardZoomModal");
@@ -3046,8 +3088,9 @@ function openCardZoom(car) {
  tilt.style.setProperty("--my", "50%");
  tilt.classList.remove("is-tilting");
 
- const count = state.owned[car.id] || 1;
- slot.innerHTML = cardHTML(car, count, "zoomed-card");
+ const total = state.owned[car.id] || 1;
+ const count = isHolo ? (state.holoOwned?.[car.id] || 1) : Math.max(0,total-(state.holoOwned?.[car.id]||0));
+ slot.innerHTML = cardHTML(car, count || 1, "zoomed-card", false, isHolo);
  queueCarPhotos(slot);
  if (!photoCache.has(car.id) && !failedPhotoIds.has(car.id)) {
   resolveCarPhoto(car).then(photo => updateImagesForCar(car.id, photo));
@@ -3056,10 +3099,10 @@ function openCardZoom(car) {
  document.getElementById("zoomMakeYear").textContent = `${car.make.toUpperCase()} · ${car.year} · #${String(car.id).padStart(3, "0")}`;
  document.getElementById("zoomModelTitle").textContent = car.model;
  const badge = document.getElementById("zoomRarityBadge");
- badge.textContent = car.rarity;
+ badge.textContent = car.rarity+(isHolo?" · HOLO":"");
  badge.style.setProperty("--rarity", rarityColors[car.rarity]);
  document.getElementById("zoomScarcity").textContent = car.scarcity;
- document.getElementById("zoomOwned").textContent = `Dans ta collection : ${count} exemplaire${count > 1 ? "s" : ""}`;
+ document.getElementById("zoomOwned").textContent = `Dans ta collection : ${count} exemplaire${count > 1 ? "s" : ""}${isHolo?" · finition holographique":""}`;
 
  const weightText = Number.isFinite(car.weight) ? car.weight.toLocaleString("fr-FR") : "—";
  document.getElementById("zoomSpecs").innerHTML = `
@@ -3115,6 +3158,7 @@ function closeAdmin(){document.getElementById("adminModal").classList.add("hidde
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{SoundEngine.playClick();showPage(b.dataset.page)}));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{SoundEngine.playClick();showPage(b.dataset.go)}));
 document.querySelectorAll(".open-pack").forEach(b=>b.addEventListener("click",()=>beginPack(b.dataset.pack,false)));
+document.getElementById("freePackBtn")?.addEventListener("click",()=>beginPack("free",false));
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{SoundEngine.playClick();document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeFilter=b.dataset.filter;renderCollection()}));
 document.getElementById("searchCards").addEventListener("input",renderCollection);
 document.getElementById("collectionSort").addEventListener("change",renderCollection);
@@ -3133,14 +3177,14 @@ document.getElementById("collectionGrid").addEventListener("click",e=>{
  const cardEl=e.target.closest(".car-card[data-car-id]");
  if(!cardEl)return;
  const car=cars.find(c=>c.id===Number(cardEl.dataset.carId));
- if(car)openCardZoom(car);
+ if(car)openCardZoom(car,cardEl.dataset.holo==="true");
 });
 document.getElementById("revealGrid").addEventListener("click",e=>{
  if(e.target.closest("a.photo-credit"))return;
  const cardEl=e.target.closest(".car-card.revealed-car[data-car-id]");
  if(!cardEl||isRevealingAnimation)return;
  const car=cars.find(c=>c.id===Number(cardEl.dataset.carId));
- if(car)openCardZoom(car);
+ if(car)openCardZoom(car,cardEl.dataset.holo==="true");
 });
 document.getElementById("closeZoom").addEventListener("click",()=>{SoundEngine.playClick();closeCardZoom()});
 document.getElementById("cardZoomModal").addEventListener("click",e=>{if(e.target.id==="cardZoomModal")closeCardZoom()});
@@ -3170,8 +3214,10 @@ ensureQuestPeriods();
 renderAll();
 renderQuests();
 initSupabaseAccount().catch(err=>{console.error(err);setConnectionStatus(false)});
+setInterval(()=>updateFreePackClock(true),1000);
 let questPeriodSnapshot=["daily","weekly","monthly"].map(k=>state.questData[k].key).join("|");
 setInterval(()=>{
+ updateFreePackClock(true);
  ensureQuestPeriods();
  const nextSnapshot=["daily","weekly","monthly"].map(k=>state.questData[k].key).join("|");
  if(nextSnapshot!==questPeriodSnapshot){questPeriodSnapshot=nextSnapshot;save();renderQuests();}

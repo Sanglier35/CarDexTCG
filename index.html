@@ -30,7 +30,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="online-dot" id="connectionDot"></div><span id="connectionLabel">Hors ligne</span>
-        <small>V. 0.7.0</small>
+        <small>V. 0.7.1</small>
       </div>
     </aside>
 
@@ -70,6 +70,10 @@
 
       <section class="page" id="boosters">
         <div class="page-intro"><div class="eyebrow">TIRAGE AUTOMOBILE</div><h2>Choisis ton <em>booster.</em></h2><p>Chaque paquet contient 5 cartes. Les cartes sont révélées dans un ordre de rareté croissant.</p></div>
+        <div class="free-booster-panel">
+          <div class="free-booster-copy"><span class="eyebrow">CADEAU COLLECTIONNEUR</span><h3>Ton booster gratuit</h3><p>Un nouveau booster toutes les 10 minutes. Garde jusqu'à 10 boosters en réserve.</p><div class="free-booster-meter"><span id="freePackFill"></span></div><small id="freePackCount">10 / 10 boosters</small><small id="freePackTimer">Stock maximum atteint</small></div>
+          <button class="primary-btn free-pack-btn" id="freePackBtn" type="button">Ouvrir un booster gratuit</button>
+        </div>
         <div class="booster-grid">
           <article class="booster-card starter"><div class="pack-art"><div class="pack-lines"></div><span>CD</span><b>STARTER</b></div><div class="booster-info"><div class="rarity-tag common">STANDARD</div><h3>Starter Pack</h3><p>Un assortiment pour démarrer ta collection.</p><div class="pack-bottom"><b>250 CR</b><button class="primary-btn open-pack" data-pack="starter">Ouvrir</button></div><small>5 cartes · Finale : Rare 92 % · Epic 7 % · Legendary 0,9 % · Sacré 0,1 %</small></div></article>
           <article class="booster-card performance"><div class="pack-art"><div class="pack-lines"></div><span>CD</span><b>PERFORMANCE</b></div><div class="booster-info"><div class="rarity-tag rare">SÉLECTION</div><h3>Performance Pack</h3><p>De meilleures chances de trouver des cartes rares.</p><div class="pack-bottom"><b>500 CR</b><button class="primary-btn open-pack" data-pack="performance">Ouvrir</button></div><small>5 cartes · Finale : Rare 83 % · Epic 14 % · Legendary 2,7 % · Sacré 0,3 %</small></div></article>
@@ -88,7 +92,7 @@
           </select>
           <select id="collectionOrder" aria-label="Ordre de tri"><option value="asc">↑ Croissant</option><option value="desc">↓ Décroissant</option></select></div>
         </div>
-        <div class="filters"><button class="filter active" data-filter="all">Toutes</button><button class="filter" data-filter="Common">Common</button><button class="filter" data-filter="Uncommon">Uncommon</button><button class="filter" data-filter="Rare">Rare</button><button class="filter" data-filter="Epic">Epic</button><button class="filter" data-filter="Legendary">Legendary</button><button class="filter" data-filter="Sacré">Sacré</button></div>
+        <div class="filters"><button class="filter active" data-filter="all">Toutes</button><button class="filter" data-filter="Common">Common</button><button class="filter" data-filter="Uncommon">Uncommon</button><button class="filter" data-filter="Rare">Rare</button><button class="filter" data-filter="Epic">Epic</button><button class="filter" data-filter="Legendary">Legendary</button><button class="filter" data-filter="Sacré">Sacré</button><button class="filter" data-filter="holo">✦ Holo</button></div>
         <div class="cards-grid" id="collectionGrid"></div>
         <div class="empty-state" id="emptyCollection"><div>▤</div><h3>Ton album est encore vide</h3><p>Ouvre un booster pour obtenir tes premières voitures.</p><button class="primary-btn" data-go="boosters">Découvrir les boosters</button></div>
       </section>

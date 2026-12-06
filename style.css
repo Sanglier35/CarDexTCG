@@ -2501,30 +2501,6 @@ body {
 .quest-claim:disabled {border-color:#303b45;background:#ffffff06;color:#75818c;cursor:default}
 .quest-card.is-complete .quest-claim:not(:disabled) {border-color:#6aab91;background:#91e0bc13;color:#b9f1d4}
 
-/* Pack ouvert en deux pans : la déchirure se voit avant le reveal des cartes. */
-.sealed-pack {isolation:isolate;--pack-main:#254d66;--pack-edge:#76bce0}
-.sealed-pack.pack-performance {--pack-main:#60451f;--pack-edge:#d6a95d}
-.sealed-pack.pack-legendary {--pack-main:#765016;--pack-edge:#ffd372}
-.sealed-pack.pack-divine {--pack-main:#4b1d6d;--pack-edge:#e6a8ff}
-.sealed-pack:before,.sealed-pack:after {content:"";position:absolute;left:0;right:0;height:50%;z-index:3;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(0,0,0,.13));box-shadow:inset 0 0 18px rgba(0,0,0,.16);border-color:var(--pack-edge);transition:transform .52s cubic-bezier(.2,.8,.2,1),opacity .4s;}
-.sealed-pack:before {top:0;border-bottom:2px dashed color-mix(in srgb,var(--pack-edge) 80%,white);clip-path:polygon(0 0,100% 0,100% 100%,0 94%)}
-.sealed-pack:after {bottom:0;border-top:2px dashed color-mix(in srgb,var(--pack-edge) 80%,white);clip-path:polygon(0 6%,100% 0,100% 100%,0 100%)}
-.sealed-pack-content {position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding:45px 15px 30px}
-.sealed-pack-brand {display:flex;align-items:center;gap:10px}
-.sealed-emblem {width:58px;height:58px;margin:0;border-radius:15px;font-size:27px}
-.sealed-brand-name {display:flex;flex-direction:column;text-align:left;font:800 18px 'Chakra Petch',sans-serif;letter-spacing:1px;color:white}
-.sealed-brand-name small {font:8px 'DM Mono',monospace;letter-spacing:1.2px;color:#d4e4eea8;margin-top:3px}
-.sealed-pack-edition {font:9px 'DM Mono',monospace;letter-spacing:2px;color:var(--pack-edge);margin-top:13px}
-.sealed-pack-content strong {font:800 27px 'Chakra Petch',sans-serif;letter-spacing:2px;text-shadow:0 4px 18px #0009}
-.sealed-pack-content strong span {color:var(--pack-edge)}
-.sealed-pack-car-mark {width:100%;padding:17px 4px;text-align:center;border-top:1px solid #ffffff25;border-bottom:1px solid #ffffff25;font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:4px;color:#ffffffc9}
-.sealed-pack-content>small {font:9px 'DM Mono',monospace;letter-spacing:1.3px;color:#ffffffa8}
-.sealed-tear-strip {z-index:4;top:50%;transform:translateY(-50%);padding:8px 0;background:#080d13e8;border-color:var(--pack-edge);box-shadow:0 0 16px #0008}
-.sealed-pack-tap {position:absolute;z-index:4;bottom:12px;font:8px 'DM Mono',monospace;letter-spacing:1.4px;color:#ffffff99;transition:opacity .2s}
-.sealed-pack.is-tearing {animation:none;pointer-events:none}
-.sealed-pack.is-tearing:before {transform:translateY(-112%) rotate(-5deg);opacity:0}
-.sealed-pack.is-tearing:after {transform:translateY(112%) rotate(5deg);opacity:0}
-.sealed-pack.is-tearing .sealed-pack-content,.sealed-pack.is-tearing .sealed-foil,.sealed-pack.is-tearing .sealed-tear-strip,.sealed-pack.is-tearing .sealed-pack-tap {opacity:0;transition:opacity .2s}
 @media (max-width:760px) {
  .collection-sortbar {align-items:stretch;flex-direction:column;gap:12px}
  .sortbar-controls {width:100%}.sortbar-controls select {min-width:0;flex:1;width:50%}
@@ -2546,3 +2522,49 @@ body {
 .leaderboard-tab:hover{border-color:var(--accent)}
 .leaderboard-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:22px 0 12px}.leaderboard-head,.leaderboard-row{display:grid;grid-template-columns:70px 1fr 150px;gap:12px;align-items:center;padding:14px 18px}.leaderboard-head{font:10px 'DM Mono',monospace;color:var(--muted);background:#171d24}.leaderboard-row{border-top:1px solid var(--line);font-size:13px}.leaderboard-row strong:last-child{text-align:right;color:var(--accent);font-family:'DM Mono',monospace}.leaderboard-row .rank{color:#e2c47d;font-family:'DM Mono',monospace}.leaderboard-empty{padding:18px;color:var(--muted);font-size:13px}.page#leaderboard .text-btn{margin-top:4px}
 @media(max-width:600px){.account-actions{grid-template-columns:1fr}.leaderboard-head,.leaderboard-row{grid-template-columns:42px 1fr 105px;padding:12px;font-size:11px}.leaderboard-head{font-size:8px}}
+
+/* ==========================================================================
+   CARDEXTCG 0.7 — NOUVELLE IDENTITÉ GRAPHITE / ORANGE + HOLOGRAPHIE
+   ========================================================================== */
+:root { --accent:#ff7848; --green:#9de4c2; --line:#2b3038; }
+.bg-stage { background:radial-gradient(ellipse 90% 60% at 50% -10%,#302019 0%,#0b0d10 58%,#050609 100%); }
+.bg-glow-cyan { background:radial-gradient(circle,rgba(255,111,58,.28),transparent 70%); }
+.bg-glow-amber { background:radial-gradient(circle,rgba(255,157,79,.17),transparent 70%); }
+.bg-grid { background-image:linear-gradient(rgba(255,133,77,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,133,77,.045) 1px,transparent 1px); }
+.nav-btn.active,.nav-btn:hover { background:linear-gradient(90deg,rgba(255,120,72,.16),rgba(255,120,72,.035)); color:#fff; }
+.nav-btn.active span { color:#ff895c; }
+.primary-btn { background:linear-gradient(135deg,#ff8a56,#e9532d); box-shadow:0 8px 24px rgba(238,91,48,.18); }
+.primary-btn:hover { filter:brightness(1.09); box-shadow:0 10px 28px rgba(238,91,48,.28); }
+.wallet .coin { color:#ff9a61; }
+.free-booster-panel { display:flex;align-items:center;justify-content:space-between;gap:22px;max-width:900px;margin:0 0 20px;padding:22px 24px;border:1px solid rgba(255,132,79,.3);border-radius:16px;background:radial-gradient(circle at 90% 20%,rgba(255,115,66,.15),transparent 38%),linear-gradient(135deg,#211812,#12161b 70%);box-shadow:0 18px 42px rgba(0,0,0,.24); }
+.free-booster-copy { display:grid;gap:5px;min-width:0; }.free-booster-copy h3{margin:0;font:700 25px 'Barlow Condensed',sans-serif;letter-spacing:.02em}.free-booster-copy p{margin:0;color:var(--muted);font-size:12px}.free-booster-copy small{color:#c6a18f;font:11px 'DM Mono',monospace}.free-booster-meter{height:6px;max-width:340px;width:100%;margin:7px 0 2px;background:#30251f;border-radius:20px;overflow:hidden}.free-booster-meter span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9a61,#f0522d);border-radius:20px;transition:width .3s}.free-pack-btn{min-width:205px}.free-pack-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.car-card.holo-card { border-color:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(0,0,0,.6),0 0 25px rgba(116,213,255,.25),0 0 42px rgba(226,120,255,.16),inset 0 0 0 1px rgba(255,255,255,.24); }
+.car-card.holo-card::after { content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,.03) 25%,rgba(255,255,255,.42) 36%,rgba(255,120,255,.16) 43%,rgba(86,222,255,.2) 51%,transparent 66%);background-size:230% 230%;mix-blend-mode:screen;animation:holoSweep 4.5s ease-in-out infinite; }
+.car-card.holo-card .card-foil { opacity:.9;background:repeating-linear-gradient(125deg,rgba(255,91,180,.12) 0 8px,rgba(79,222,255,.12) 8px 16px,rgba(255,220,105,.1) 16px 24px,transparent 24px 34px);mix-blend-mode:screen; }
+.holo-edition { position:absolute;top:43px;right:13px;z-index:7;padding:4px 7px;border:1px solid rgba(255,255,255,.45);border-radius:5px;background:linear-gradient(110deg,#8b4bc1,#238eac,#c18b35);color:white;font:700 9px 'DM Mono',monospace;letter-spacing:.1em;box-shadow:0 2px 12px rgba(0,0,0,.35); }
+@keyframes holoSweep { 0%,100%{background-position:180% 0;opacity:.45} 50%{background-position:-80% 0;opacity:.95} }
+
+@media(max-width:850px){.free-booster-panel{align-items:flex-start;flex-direction:column}.free-pack-btn{width:100%}}
+
+
+/* Pochette CarDex façon booster de jeu de cartes à collectionner. */
+.sealed-pack{--pack-main:#164b70;--pack-edge:#7fd5ff;position:relative;isolation:isolate;display:block;width:264px;height:398px;padding:0;border:0;border-radius:17px;overflow:visible;cursor:pointer;background:transparent;filter:drop-shadow(0 22px 24px #0009);transition:transform .24s ease,filter .24s ease}
+.sealed-pack:hover{transform:translateY(-5px) rotate(-.6deg);filter:drop-shadow(0 29px 30px #000b) drop-shadow(0 0 15px color-mix(in srgb,var(--pack-edge) 35%,transparent))}
+.sealed-pack.pack-performance{--pack-main:#76501e;--pack-edge:#f5c46b}.sealed-pack.pack-legendary{--pack-main:#805a17;--pack-edge:#ffe08b}.sealed-pack.pack-divine{--pack-main:#552178;--pack-edge:#edb5ff}
+.pack-wrapper{position:absolute;inset:0;overflow:hidden;border-radius:17px;border:1px solid color-mix(in srgb,var(--pack-edge) 78%,white);background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--pack-edge) 34%,transparent),transparent 58%),repeating-linear-gradient(135deg,#ffffff0b 0 2px,#00000008 2px 5px),linear-gradient(145deg,color-mix(in srgb,var(--pack-main) 88%,white),#101923 54%,#060b12);box-shadow:inset 0 0 0 5px #ffffff0b,inset 0 0 32px #0008,0 0 28px color-mix(in srgb,var(--pack-edge) 18%,transparent)}
+.pack-wrapper:before{content:"";position:absolute;inset:12px;border:1px solid #ffffff35;border-radius:9px;pointer-events:none}
+.pack-foil-shine{position:absolute;inset:-40% -70%;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 42%,#ffffff20 49%,#ffffff08 52%,transparent 59%);transform:translateX(-34%);animation:packFoilSweep 3.8s ease-in-out infinite}
+@keyframes packFoilSweep{0%,100%{transform:translateX(-34%)}50%{transform:translateX(34%)}}
+.pack-crimp{position:absolute;left:0;right:0;height:18px;z-index:4;background:repeating-linear-gradient(90deg,#ffffff20 0 2px,transparent 2px 5px),linear-gradient(180deg,#ffffff28,#00000024);border-color:#ffffff55}.pack-crimp-top{top:0;border-bottom:1px solid #ffffff55}.pack-crimp-bottom{bottom:0;border-top:1px solid #ffffff55}
+.pack-brand-row{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;padding:35px 20px 0;color:#fff}.pack-emblem{display:grid;place-items:center;width:42px;height:42px;border:1.5px solid #ffffffb8;border-radius:10px;background:#ffffff16;font:900 20px 'Chakra Petch',sans-serif;box-shadow:0 0 18px color-mix(in srgb,var(--pack-edge) 25%,transparent)}
+.pack-brand-name{display:flex;flex-direction:column;font:900 23px 'Chakra Petch',sans-serif;letter-spacing:1.4px;text-shadow:0 2px 8px #0009}.pack-brand-name small{font:8px 'DM Mono',monospace;letter-spacing:1.5px;color:#ffffffb8}.pack-card-count{margin-left:auto;text-align:center;padding:5px 7px;border:1px solid #ffffff6b;border-radius:5px;font:800 17px 'Chakra Petch',sans-serif;line-height:1;color:white}.pack-card-count small{font:7px 'DM Mono',monospace;letter-spacing:.8px}
+.pack-series{position:relative;z-index:3;margin:18px 22px 0;text-align:center;color:var(--pack-edge);font:800 9px 'DM Mono',monospace;letter-spacing:2px}.pack-hero-art{position:relative;z-index:3;margin:10px 15px 0;height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;background:linear-gradient(145deg,#ffffff12,#00000016);border:1px solid #ffffff35;border-radius:9px;box-shadow:inset 0 0 28px #0005}.pack-art-orbit{position:absolute;width:190px;height:190px;border:1px solid color-mix(in srgb,var(--pack-edge) 50%,transparent);border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 38px color-mix(in srgb,var(--pack-edge) 25%,transparent)}.pack-hero-art svg{position:relative;width:100%;height:130px;filter:drop-shadow(0 8px 8px #0009)}.pack-art-label{position:absolute;bottom:7px;color:#ffffffc9;font:8px 'DM Mono',monospace;letter-spacing:1.2px}
+.pack-title-line{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;margin:13px 22px 0;color:#fff}.pack-title-line strong{font:900 24px 'Chakra Petch',sans-serif;letter-spacing:1.4px;text-shadow:0 2px 10px #000b}.pack-title-line strong span{color:var(--pack-edge)}.pack-title-line b{font:700 8px 'DM Mono',monospace;letter-spacing:1px;color:#ffffffb0}.pack-bottom-line{position:relative;z-index:3;display:flex;justify-content:space-between;margin:8px 22px 0;padding-top:8px;border-top:1px solid #ffffff38;color:#ffffffb5;font:7px 'DM Mono',monospace;letter-spacing:.8px}
+.pack-tear-flap{position:absolute;z-index:6;left:-2px;right:-2px;top:15px;height:35px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ffffff24,#050b13ef 35%,#050b13f5);border-top:1px solid #ffffff8a;border-bottom:1px dashed var(--pack-edge);clip-path:polygon(0 0,100% 0,100% 84%,95% 100%,90% 84%,85% 100%,80% 84%,75% 100%,70% 84%,65% 100%,60% 84%,55% 100%,50% 84%,45% 100%,40% 84%,35% 100%,30% 84%,25% 100%,20% 84%,15% 100%,10% 84%,5% 100%,0 84%);font:800 8px 'DM Mono',monospace;letter-spacing:2px;text-shadow:0 1px 5px #000;transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.sealed-pack-tap{position:absolute;z-index:8;bottom:-27px;left:0;right:0;text-align:center;color:#ffffff9c;font:8px 'DM Mono',monospace;letter-spacing:1.7px;transition:opacity .2s}.sealed-pack.is-tearing{pointer-events:none;animation:packBodyOpen .44s ease-in forwards}.sealed-pack.is-tearing .pack-tear-flap{transform:translate(12px,-135%) rotate(13deg);opacity:0}.sealed-pack.is-tearing .pack-wrapper{animation:packFoilSplit .44s ease-in forwards}.sealed-pack.is-tearing .pack-foil-shine,.sealed-pack.is-tearing .sealed-pack-tap{opacity:0}
+@keyframes packBodyOpen{0%{transform:scale(1)}45%{transform:scale(1.045) rotate(-1deg)}100%{transform:scale(1.12);opacity:0;filter:brightness(1.8)}}@keyframes packFoilSplit{0%{clip-path:inset(0)}45%{clip-path:inset(11% 0 0)}100%{clip-path:inset(0);filter:brightness(1.8)}}
+.pack-preload-screen{width:min(310px,90%);min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;color:#eef5fb}.pack-preload-stack{position:relative;width:94px;height:116px;margin-bottom:8px}.pack-preload-stack span{position:absolute;inset:8px 16px;border:1px solid #8fc9e7;border-radius:9px;background:linear-gradient(145deg,#294b62,#101a25);box-shadow:0 10px 22px #0007}.pack-preload-stack span:nth-child(1){transform:rotate(-13deg) translate(-9px,2px)}.pack-preload-stack span:nth-child(2){transform:rotate(9deg) translate(8px,0)}.pack-preload-stack span:nth-child(3){transform:rotate(0);background:linear-gradient(145deg,#39779a,#102638)}.pack-preload-stack b{position:absolute;inset:0;display:grid;place-items:center;font:900 25px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 10px #000}.pack-preload-screen>strong{font:800 11px 'DM Mono',monospace;letter-spacing:1.6px}.pack-preload-screen p,.pack-preload-screen small{margin:0;color:#9eafbf;font-size:11px}.pack-preload-track{width:190px;height:4px;overflow:hidden;border-radius:9px;background:#ffffff18}.pack-preload-track i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#5fb6e9,#e7c77f);animation:packPreloadProgress 1.35s ease-in-out infinite}@keyframes packPreloadProgress{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
+#packModal.is-preparing .close-btn{opacity:.35;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.pack-foil-shine,.pack-preload-track i{animation:none}.sealed-pack,.pack-tear-flap{transition:none}}
+
+@media(max-width:760px){.sealed-pack{width:224px;height:356px}.pack-hero-art{height:140px}.pack-brand-row{padding-top:30px}.pack-hero-art svg{height:108px}}
