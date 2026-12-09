@@ -17,12 +17,11 @@
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">C</div><div><strong>CarDex<span>TCG</span></strong><small>COLLECT • OPEN • DUEL</small></div></div>
       <div class="player-mini">
-        <div class="avatar">CD</div><div class="player-mini-info"><b id="playerName">Joueur local</b><small>Niveau <span id="levelSide">1</span></small></div>
+        <div class="avatar">CD</div><button type="button" class="player-mini-info player-profile-btn" id="playerProfileOpen" title="Ouvrir le profil"><b id="playerName">Joueur local</b><small>Niveau <span id="levelSide">1</span> · Profil ↗</small></button>
         <button type="button" class="account-mini-btn" id="accountOpen" title="Compte joueur">↗</button>
       </div>
       <nav>
-        <button class="nav-btn active" data-page="home"><span>⌂</span> Accueil</button>
-        <button class="nav-btn" data-page="boosters"><span>▣</span> Boosters</button>
+        <button class="nav-btn active" data-page="boosters"><span>▣</span> Boosters</button>
         <button class="nav-btn" data-page="collection"><span>▤</span> Collection</button>
         <button class="nav-btn" data-page="quests"><span>✦</span> Quêtes</button>
         <button class="nav-btn" data-page="exchange"><span>⇄</span> Échange</button>
@@ -30,7 +29,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="online-dot" id="connectionDot"></div><span id="connectionLabel">Hors ligne</span>
-        <small>V. 0.7.1</small>
+        <small>V. 0.8.2</small>
       </div>
     </aside>
 
@@ -46,39 +45,38 @@
         </div>
       </header>
 
-      <section class="page active" id="home">
-        <div class="hero">
-          <div class="hero-copy">
-            <div class="eyebrow">BIENVENUE DANS TA COLLECTION</div>
-            <h2>La collection<br><em>prend la route.</em></h2>
-            <p>Ouvre tes premiers boosters, découvre des modèles mythiques et construis une collection à ton image.</p>
-            <button class="primary-btn" data-go="boosters">Ouvrir un booster <span>↗</span></button>
-          </div>
-          <div class="hero-car"><div class="hero-orbit"></div><div class="hero-label">COLLECTION / 001</div><div class="hero-silhouette">CARDEX</div></div>
+      <section class="page active" id="boosters">
+        <div class="booster-main-stage">
+          <button type="button" class="main-booster-pack" id="mainBoosterPack" aria-label="Ouvrir le booster CarDexTCG">
+            <span class="pack-foil-shine"></span>
+            <span class="main-pack-orbit" aria-hidden="true"></span>
+            <span class="main-pack-spark main-pack-spark-one" aria-hidden="true"></span>
+            <span class="main-pack-spark main-pack-spark-two" aria-hidden="true"></span>
+            <span class="pack-brand-name">CarDexTCG</span>
+            <span class="main-pack-click">CLIQUER POUR OUVRIR</span>
+          </button>
+          <div class="booster-main-count" id="freePackCount">10/10</div>
+          <span class="booster-main-timer" id="freePackTimer">Stock maximum atteint</span>
+          <span id="freePackFill" hidden></span>
         </div>
-        <div class="stats-grid">
-          <div class="stat-card"><small>CARTES POSSÉDÉES</small><strong id="statCards">0</strong><span>Dans ta collection</span></div>
-          <div class="stat-card"><small>MODÈLES DÉCOUVERTS</small><strong id="statModels">0</strong><span>Sur <span id="statTotal">240</span> disponibles</span></div>
-          <div class="stat-card"><small>NIVEAU</small><strong id="statLevel">1</strong><span><span id="xpText">0</span> / 100 XP</span><div class="xp-track"><i id="xpBar"></i></div></div>
-          <div class="stat-card"><small>BOOSTERS OUVERTS</small><strong id="statPacks">0</strong><span>Depuis le début</span></div>
-        </div>
-        <div class="section-heading"><div><div class="eyebrow">POUR COMMENCER</div><h3>Ton prochain objectif</h3></div></div>
-        <div class="feature-row">
-          <div class="feature-icon">✦</div><div class="feature-text"><b>Complète ta collection</b><small>Chaque booster contient 5 voitures, révélées de la plus commune à la plus rare. Les doublons sont conservés.</small></div><button class="text-btn" data-go="collection">Voir la collection →</button>
-        </div>
-      </section>
-
-      <section class="page" id="boosters">
-        <div class="page-intro"><div class="eyebrow">TIRAGE AUTOMOBILE</div><h2>Choisis ton <em>booster.</em></h2><p>Chaque paquet contient 5 cartes. Les cartes sont révélées dans un ordre de rareté croissant.</p></div>
-        <div class="free-booster-panel">
-          <div class="free-booster-copy"><span class="eyebrow">CADEAU COLLECTIONNEUR</span><h3>Ton booster gratuit</h3><p>Un nouveau booster toutes les 10 minutes. Garde jusqu'à 10 boosters en réserve.</p><div class="free-booster-meter"><span id="freePackFill"></span></div><small id="freePackCount">10 / 10 boosters</small><small id="freePackTimer">Stock maximum atteint</small></div>
-          <button class="primary-btn free-pack-btn" id="freePackBtn" type="button">Ouvrir un booster gratuit</button>
-        </div>
+        <div class="section-heading booster-shop-heading"><div><div class="eyebrow">BOUTIQUE</div><h3>Autres boosters</h3><p>Achète des paquets supplémentaires avec tes crédits. Ils s'ajoutent à ta réserve.</p></div></div>
         <div class="booster-grid">
-          <article class="booster-card starter"><div class="pack-art"><div class="pack-lines"></div><span>CD</span><b>STARTER</b></div><div class="booster-info"><div class="rarity-tag common">STANDARD</div><h3>Starter Pack</h3><p>Un assortiment pour démarrer ta collection.</p><div class="pack-bottom"><b>250 CR</b><button class="primary-btn open-pack" data-pack="starter">Ouvrir</button></div><small>5 cartes · Finale : Rare 92 % · Epic 7 % · Legendary 0,9 % · Sacré 0,1 %</small></div></article>
-          <article class="booster-card performance"><div class="pack-art"><div class="pack-lines"></div><span>CD</span><b>PERFORMANCE</b></div><div class="booster-info"><div class="rarity-tag rare">SÉLECTION</div><h3>Performance Pack</h3><p>De meilleures chances de trouver des cartes rares.</p><div class="pack-bottom"><b>500 CR</b><button class="primary-btn open-pack" data-pack="performance">Ouvrir</button></div><small>5 cartes · Finale : Rare 83 % · Epic 14 % · Legendary 2,7 % · Sacré 0,3 %</small></div></article>
+          <article class="booster-card starter"><div class="pack-art"><div class="pack-lines"></div><span>CarDex</span><b>TCG</b></div><div class="booster-info"><div class="rarity-tag common">STANDARD</div><h3>Starter Pack</h3><p>Un assortiment pour démarrer ta collection.</p><div class="pack-bottom"><b>250 CR</b><button class="primary-btn buy-pack" data-pack="starter" type="button">Acheter</button></div><small>5 cartes · Finale : Rare 92 % · Epic 7 % · Legendary 0,9 % · Sacré 0,1 %</small></div></article>
+          <article class="booster-card performance"><div class="pack-art"><div class="pack-lines"></div><span>CarDex</span><b>TCG</b></div><div class="booster-info"><div class="rarity-tag rare">SÉLECTION</div><h3>Performance Pack</h3><p>De meilleures chances de trouver des cartes rares.</p><div class="pack-bottom"><b>500 CR</b><button class="primary-btn buy-pack" data-pack="performance" type="button">Acheter</button></div><small>5 cartes · Finale : Rare 83 % · Epic 14 % · Legendary 2,7 % · Sacré 0,3 %</small></div></article>
         </div>
         <div class="note">Les crédits sont fictifs et ne peuvent pas être achetés avec de l'argent réel.</div>
+      </section>
+
+      <section class="page" id="profile">
+        <div class="page-intro"><div class="eyebrow">ESPACE PERSONNEL</div><h2>Ton <em>profil.</em></h2><p>Retrouve ici ton niveau, tes découvertes et toute ta progression sur CarDexTCG.</p></div>
+        <div class="profile-hero"><div class="profile-avatar">CD</div><div><span class="eyebrow">COLLECTIONNEUR</span><h2 id="profileName">Joueur local</h2><p>Ta progression CarDexTCG</p></div><button class="secondary-btn" id="profileAccountBtn" type="button">Compte & connexion</button></div>
+        <div class="stats-grid profile-stats">
+          <div class="stat-card"><small>NIVEAU</small><strong id="profileLevel">1</strong><span id="profileXP">0 / 100 XP</span><div class="xp-track"><i id="profileXPBar"></i></div></div>
+          <div class="stat-card"><small>CARTES POSSÉDÉES</small><strong id="profileCards">0</strong><span>Exemplaires dans ta collection</span></div>
+          <div class="stat-card"><small>MODÈLES DÉCOUVERTS</small><strong id="profileModels">0</strong><span>Sur <span id="profileTotal">500</span> disponibles</span></div>
+          <div class="stat-card"><small>BOOSTERS OUVERTS</small><strong id="profilePacks">0</strong><span>Depuis le début</span></div>
+        </div>
+        <div class="profile-balance"><span>Solde du collectionneur</span><strong id="profileCredits">1 000 CR</strong></div>
       </section>
 
       <section class="page" id="collection">
@@ -135,7 +133,7 @@
       <p class="reveal-hint" id="revealHint" hidden>Clique sur la carte pour l'inspecter en grand format 3D</p>
       <div class="modal-footer">
         <span id="xpEarned">+ XP</span>
-        <button class="primary-btn" id="collectBtn">Ouvrir le booster</button>
+        <button class="primary-btn" id="collectBtn">Déchirer le booster</button><button class="primary-btn" id="nextPackBtn" hidden>Prochain booster →</button><button class="secondary-btn" id="returnBoostersBtn" hidden>Retour</button>
       </div>
     </div>
   </div>
@@ -170,8 +168,9 @@
       <div class="admin-grid">
         <div class="admin-box"><small>SOLDE ACTUEL</small><strong id="adminCredits">0 CR</strong><label for="creditAmount">Ajouter des crédits</label><input id="creditAmount" type="number" min="1" value="10000"><button class="primary-btn" id="addCredits">Ajouter les crédits</button></div>
         <div class="admin-box"><small>BOOSTER SPÉCIAL</small><strong>Legendary garanti</strong><p>5 cartes, au moins une Legendary ou Sacred. La meilleure carte sera révélée en dernier.</p><button class="primary-btn" id="grantLegendary">Débloquer un booster spécial</button></div>
+        <div class="admin-box admin-holo-box"><small>ÉDITION HOLOGRAPHIQUE</small><strong>Holo Epic et +</strong><p>Génère un booster de test avec les cartes éligibles en version Holo garantie.</p><button class="primary-btn" id="grantHoloPack">Débloquer un booster Holo</button></div>
       </div>
-      <div class="admin-command"><label for="adminCommand">Commande spéciale</label><div><input id="adminCommand" placeholder="Ex. credits 50000"><button class="primary-btn" id="runCommand">Exécuter</button></div><small>Commandes : <code>credits 50000</code> · <code>legendary-pack</code> · <code>divine-pack</code></small></div>
+      <div class="admin-command"><label for="adminCommand">Commande spéciale</label><div><input id="adminCommand" placeholder="Ex. credits 50000"><button class="primary-btn" id="runCommand">Exécuter</button></div><small>Commandes : <code>credits 50000</code> · <code>legendary-pack</code> · <code>divine-pack</code> · <code>holo-pack</code></small></div>
     </div>
   </div>
 

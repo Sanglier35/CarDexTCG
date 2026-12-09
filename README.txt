@@ -1,4 +1,30 @@
-CARDEXTCG — Prototype 0.7.0
+CARDEXTCG — VERSION 0.8.2
+
+CORRECTIONS 0.8.2
+- Nouveau design vertical du paquet CarDexTCG : sachet étroit, soudures métalliques, finition foil et voiture centrale ; même identité visuelle sur la page Boosters et dans l'écran d'ouverture.
+- Navigation clavier et flèches bloquées pendant le préchargement, y compris au niveau de la fonction d'ouverture du paquet, pour éviter de déclencher une ouverture prématurée.
+- Fenêtre d'ouverture beaucoup plus compacte et adaptée à la hauteur d'écran ; les boutons restent accessibles sans défilement.
+- Quêtes : ajout de « Réclamer toutes les récompenses » avec calcul du total de crédits disponibles.
+
+CORRECTIONS 0.8.1
+- Page Boosters épurée : grand paquet central, compteur gratuit sous le paquet et réserve achetée affichée uniquement si elle est non vide.
+- Même apparence du paquet dans la page Boosters et dans l'écran d'ouverture, avec une silhouette de voiture simplifiée.
+- Navigation de révélation verrouillée pendant le préchargement et les animations afin d'éviter les ouvertures bloquées.
+- Arène d'ouverture redimensionnée : flèches et boutons de fin restent visibles, y compris sur mobile.
+- Administration : ajout d'un bouton de test pour générer un booster avec les cartes Holo éligibles (Epic, Legendary et Sacré).
+
+
+Nouveautés de cette mise à jour :
+- Catalogue étendu à 500 modèles de voitures.
+- Cartes Holo possibles sur les raretés Epic, Legendary et Sacré (8 % de chance par carte éligible).
+- Page Boosters fusionnée avec l'ancien accueil : booster gratuit cliquable directement.
+- Compteur des boosters gratuits et achetés, avec utilisation prioritaire des gratuits.
+- Achat de boosters ajouté à une réserve sans consommer de recharge gratuite.
+- Boutons « Prochain booster » et « Retour » à la fin d'une ouverture.
+- Nouvel espace Profil accessible en cliquant sur le pseudo.
+- Les sauvegardes locales et Supabase restent prises en charge ; aucune modification SQL nécessaire.
+
+CARDEXTCG — Prototype 0.7.1
 
 LANCER
 1. Décompresse l’archive.
@@ -10,7 +36,7 @@ NOUVEAUTÉS 0.4
 - 240 modèles automobiles au total, avec des citadines, voitures familiales, sportives et modèles de collection.
 - Rareté répartie en six niveaux : Common, Uncommon, Rare, Epic, Legendary et Sacré. La classification tient compte de la diffusion, de l’arrêt du modèle et des séries limitées connues ; elle reste une classification de jeu, pas une cote officielle.
 - Chaque booster contient 5 cartes. Elles sont révélées dans un ordre strictement croissant de rareté ; la carte de meilleure rareté arrive en dernier.
-- Garage supprimé : la Collection est le seul inventaire des cartes possédées. Un onglet Échange affiche une page temporaire « bientôt disponible ».
+- La Collection reste l’inventaire des cartes possédées. L’onglet Échange affiche toujours une page temporaire « bientôt disponible ».
 - Cartes Legendary et Sacré avec traitement Full Art et cadres/effets visuels exclusifs.
 - Révélation Legendary avec entrée lumineuse ; révélation Sacré avec séquence cinématique sombre, rayons, halo et arrivée spectaculaire.
 - Commande admin `divine-pack` : ouvre un booster administrateur contenant obligatoirement une carte Sacré, révélée en dernière position.
@@ -25,8 +51,9 @@ Les fichiers Wikimedia Commons n’ont pas tous la même licence. Vérifie la pa
 ADMINISTRATION ET SAUVEGARDE
 - Administration locale : Ctrl + Shift + A.
 - Commandes : `credits 50000`, `legendary-pack` et `divine-pack` (Sacré garanti à 100 %).
-- Les crédits, l’administration et la progression sont stockés localement dans le navigateur. Ils ne sont pas sécurisés pour un jeu en ligne.
-- Le multijoueur et les comptes en ligne ne sont pas encore inclus.
+- Les comptes et sauvegardes peuvent être synchronisés avec Supabase lorsqu’un joueur se connecte. La sauvegarde locale reste également utilisée comme copie sur l’appareil.
+- L’administration locale (Ctrl + Shift + A) reste un outil de test et n’est pas sécurisée pour un jeu public en ligne.
+- Les échanges entre joueurs ne sont pas encore disponibles.
 
 
 NOUVEAUTÉS 0.6.0
@@ -42,7 +69,7 @@ NOUVEAUTÉS 0.6.0
 NOUVEAUTÉS v0.7.0
 - Refonte visuelle du tri de collection dans le style du showroom.
 - Refonte de la page Quêtes avec résumé de progression, cartes de mission et récompenses plus lisibles. Les objectifs de marques sont suivis sur la période correspondante.
-- Booster scellé illustré selon son type, puis ouverture par déchirure visuelle en deux pans avant la révélation des cinq cartes.
+- Pochette de booster illustrée façon jeu de cartes à collectionner, avec soudure brillante et déchirure par le haut avant la révélation des cinq cartes.
 - Badge « Déjà possédée » affiché uniquement sur les doublons obtenus dans le booster ouvert.
 
 
@@ -62,3 +89,20 @@ NOUVEAUTÉ — DOUBLE CLASSEMENT
 - Les doublons ne comptent pas dans le classement des voitures.
 - Les deux classements affichent uniquement le pseudo et le score, jamais l'adresse e-mail.
 - Pour activer les deux scores, exécute à nouveau le fichier `supabase-setup.sql` dans Supabase > SQL Editor. Cette mise à jour remplace la vue publique du classement et ne supprime pas les comptes ni les sauvegardes.
+
+
+MISE À JOUR 0.7 — NOUVEAUTÉS
+---------------------------
+- Finitions holographiques disponibles sur les cartes Epic, Legendary et Sacré (8 % de chance par carte éligible).
+- Filtre « Holo » ajouté à la collection ; les exemplaires normaux et holographiques sont affichés séparément.
+- Boosters gratuits : stock initial de 10, puis recharge d'un booster toutes les 10 minutes, jusqu'à 10 en réserve. Le stock et l'heure de prochaine recharge sont inclus dans la sauvegarde joueur Supabase/localStorage.
+- Direction visuelle graphite et orange, avec effets holo animés.
+
+Aucune nouvelle table Supabase n'est nécessaire : les nouvelles données sont ajoutées au JSON existant de player_saves.save_data. Le garage 3D a été retiré de cette version ; aucune dépendance Three.js n’est chargée.
+
+
+MISE A JOUR 0.7.1 (06/12/2026)
+- Retrait complet de la page Garage 3D et de sa dependance Three.js.
+- Nouveau visuel de pochette de cartes a collectionner avec soudure metallique et languette qui se dechire par le haut.
+- Ecran de preparation de 1,35 a 1,7 seconde et prechargement parallele des images des cinq cartes, avec decodage en amont.
+- Aucune migration SQL Supabase requise.
